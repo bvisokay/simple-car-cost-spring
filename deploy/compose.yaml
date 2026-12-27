@@ -1,0 +1,61 @@
+# Production: the two Java services, using the PostgreSQL and Nginx already on the server.
+# Host networking lets them reach PostgreSQL on 127.0.0.1 without opening it to Docker's network.
+name: simple-car-cost-prod
+
+x-service: &service
+  network_mode: host
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  cost-service:
+    <<: *service
+    image: simple-car-cost/cost-service:${TAG:?}
+    build: { context: ../backend, args: { SERVICE: cost-service } }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      COST_PORT: ${COST_PORT:?}
+      COST_DB_URL: jdbc:postgresql://${DB_HOST_PORT:?}/simplecarcost?currentSchema=cost
+      COST_DB_USER: scc_cost
+      COST_DB_PASSWORD: ${COST_DB_PASSWORD:?}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt.pem
+      ACTIVITY_ENABLED: ${ACTIVITY_ENABLED:-false}
+      KAFKA_BOOTSTRAP_SERVERS: 127.0.0.1:${KAFKA_PORT:-9092}
+    volumes:
+      - ${JWT_KEY_FILE:?}:/run/secrets/jwt.pem:ro
+
+  insights-service:
+    <<: *service
+    image: simple-car-cost/insights-service:${TAG:?}
+    build: { context: ../backend, args: { SERVICE: insights-service } }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      INSIGHTS_PORT: ${INSIGHTS_PORT:?}
+      INSIGHTS_DB_URL: jdbc:postgresql://${DB_HOST_PORT:?}/simplecarcost?currentSchema=insights
+      INSIGHTS_DB_USER: scc_insights
+      INSIGHTS_DB_PASSWORD: ${INSIGHTS_DB_PASSWORD:?}
+      JWT_JWKS_URL: http://127.0.0.1:${COST_PORT:?}/.well-known/jwks.json
+      ACTIVITY_ENABLED: ${ACTIVITY_ENABLED:-false}
+      KAFKA_BOOTSTRAP_SERVERS: 127.0.0.1:${KAFKA_PORT:-9092}
+
+  # Only started with: docker compose --profile activity up -d
+  kafka:
+    <<: *service
+    profiles: [activity]
+    image: apache/kafka:4.3.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@127.0.0.1:${KAFKA_CONTROLLER_PORT:-9093}
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://127.0.0.1:${KAFKA_PORT:-9092},CONTROLLER://127.0.0.1:${KAFKA_CONTROLLER_PORT:-9093}
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:${KAFKA_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: [kafka-data:/var/lib/kafka/data]
+
+volumes:
+  kafka-data:
