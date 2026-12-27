@@ -111,5 +111,6 @@ cd frontend && docker run --rm --network container:simple-car-cost-web-1 -e BASE
 | Every change returns 403 | The CSRF token is missing. Reload the page. API clients must send the `X-XSRF-TOKEN` header. |
 | Signed out right after signing in, in production | The cookie is `Secure`, so the site must use HTTPS. |
 | Activity page stays empty | Check `docker compose logs kafka insights-service`, and that `ACTIVITY_ENABLED` is the same for both services. |
+| Vite warns that 5173 is in use on a wildcard address | Harmless if nothing else runs there. Seen under WSL. Vite still serves `localhost:5173`. |
 | Testcontainers finds no Docker | Start Docker, and check that your user can run `docker ps`. |
 | A container stops with exit code 137 | Out of memory. The full stack uses about 1 GB; try `ACTIVITY_ENABLED=false` and `docker compose stop kafka`. |
