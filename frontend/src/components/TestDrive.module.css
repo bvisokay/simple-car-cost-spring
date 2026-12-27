@@ -1,0 +1,16 @@
+.box {
+  margin: 5rem auto 2rem;
+  border: var(--border-width) solid var(--primary);
+  border-radius: var(--roundness);
+  padding: 1rem;
+  background-color: white;
+
+  h2 { margin-bottom: 2rem; text-align: center; }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 8px;
+  margin-top: 2rem;
+}

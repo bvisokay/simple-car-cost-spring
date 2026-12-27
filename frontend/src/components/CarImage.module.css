@@ -1,0 +1,13 @@
+.image {
+  width: 80%;
+  margin: 4rem auto;
+  animation: appear 0.5s ease-out 0.4s backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image { animation: none; }
+}

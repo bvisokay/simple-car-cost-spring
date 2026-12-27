@@ -1,0 +1,108 @@
+.lead {
+  margin: 1.25rem auto 3rem;
+  text-align: center;
+
+  p { margin-bottom: 2rem; }
+}
+
+.notFound {
+  display: flex;
+  height: 400px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboardItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem auto;
+  padding: 0.5rem;
+  border: var(--border-width) solid var(--primary);
+  border-radius: var(--roundness);
+  box-shadow: var(--box-shadow);
+  background-color: #fff;
+  font-size: 1rem;
+
+  svg { font-size: 2rem; }
+  &:visited { color: var(--primary); }
+  &:hover { text-decoration: none; background-color: var(--light); }
+
+  @media only screen and (min-width: 530px) {
+    margin: 1.5rem auto;
+    padding: 1rem 0.5rem;
+    font-size: 1.25rem;
+  }
+}
+
+.quickImport {
+  margin: 3rem auto 5rem;
+  padding: 1rem;
+  background: #d8ecf3;
+  border: var(--border-width) solid var(--primary);
+  border-radius: var(--roundness);
+}
+
+.listHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--roundness);
+  background-color: var(--primary);
+  color: white;
+  font-size: 0.7rem;
+
+  svg { font-size: 1.5rem; }
+  &:visited { color: white; }
+}
+
+.plot { margin: 2rem 0; }
+
+.warning {
+  border: var(--border-width) solid orange;
+  border-radius: var(--roundness);
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.85rem;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+
+  li {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--primary);
+    border-radius: var(--roundness);
+    background: #fff;
+    font-size: 0.85rem;
+  }
+}
+
+.activity li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #dee2e6;
+  overflow-wrap: anywhere;
+
+  time { color: var(--gray); font-size: 0.8rem; }
+}

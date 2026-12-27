@@ -1,0 +1,83 @@
+.card {
+  width: 100%;
+  max-width: 500px;
+  margin: 1.5rem auto;
+  border-radius: var(--roundness);
+  box-shadow: var(--box-shadow);
+  background-color: #fff;
+  color: var(--primary);
+}
+
+.compact { max-width: 100%; }
+
+.header {
+  background-color: var(--primary);
+  color: #fff;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+  border-top-left-radius: var(--roundness);
+  border-top-right-radius: var(--roundness);
+
+  @media only screen and (min-width: 530px) { font-size: 1.25rem; }
+
+  h3 { padding-top: 2px; overflow-wrap: anywhere; }
+}
+
+.actions {
+  display: flex;
+  font-size: 1.2rem;
+
+  @media only screen and (min-width: 530px) { font-size: 1.6rem; }
+
+  a:visited { color: inherit; }
+}
+
+.specs {
+  padding: 1.5rem 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
+  .compact & { padding: 1rem 0.5rem 0.5rem; }
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  svg {
+    font-size: 1rem;
+
+    @media only screen and (min-width: 530px) { font-size: 2rem; }
+  }
+
+  p {
+    font-size: 0.75rem;
+
+    @media only screen and (min-width: 768px) { font-size: 0.9rem; }
+  }
+}
+
+.title {
+  margin: 0.25rem 0 0.5rem;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  @media only screen and (min-width: 530px) { font-size: 0.9rem; }
+}
+
+.footer {
+  padding: 0.25rem 1rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  p, a { font-size: 0.75rem; margin: 0; }
+  a, a:visited { color: var(--primary); }
+  svg { position: relative; top: 2px; }
+}

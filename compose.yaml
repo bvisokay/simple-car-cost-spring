@@ -1,0 +1,74 @@
+# Development stack. Start everything with:  docker compose up --build
+# Passwords here are for local use only. The production setup is in deploy/.
+name: simple-car-cost
+
+x-service: &service
+  depends_on:
+    db: { condition: service_healthy }
+  mem_limit: 400m
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-postgres}
+      COST_DB_PASSWORD: ${COST_DB_PASSWORD:-dev-cost}
+      INSIGHTS_DB_PASSWORD: ${INSIGHTS_DB_PASSWORD:-dev-insights}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sql:/init/init.sql:ro
+      - ./deploy/postgres/dev-init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    healthcheck:
+      # Over TCP on purpose: the image's temporary setup server only listens on a socket
+      test: pg_isready -h 127.0.0.1 -U postgres -d simplecarcost
+      interval: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:4.3.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # INTERNAL is for containers, HOST for services started from an IDE
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,HOST://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+    mem_limit: 600m
+    ports: ["127.0.0.1:9094:9094"]
+
+  cost-service:
+    <<: *service
+    build: { context: backend, args: { SERVICE: cost-service } }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      COST_DB_URL: jdbc:postgresql://db:5432/simplecarcost?currentSchema=cost
+      COST_DB_PASSWORD: ${COST_DB_PASSWORD:-dev-cost}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTIVITY_ENABLED: ${ACTIVITY_ENABLED:-true}
+
+  insights-service:
+    <<: *service
+    build: { context: backend, args: { SERVICE: insights-service } }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      INSIGHTS_DB_URL: jdbc:postgresql://db:5432/simplecarcost?currentSchema=insights
+      INSIGHTS_DB_PASSWORD: ${INSIGHTS_DB_PASSWORD:-dev-insights}
+      JWT_JWKS_URL: http://cost-service:8081/.well-known/jwks.json
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACTIVITY_ENABLED: ${ACTIVITY_ENABLED:-true}
+
+  web:
+    build: frontend
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+    depends_on: [cost-service, insights-service]
+
+volumes:
+  db-data:
