@@ -1,0 +1,10 @@
+# See also backend/.gitignore and frontend/.gitignore
+.vscode
+
+# local env files
+.env
+.env.*
+!.env.example
+
+# logs
+*.log

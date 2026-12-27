@@ -1,0 +1,45 @@
+spring:
+  application.name: insights-service
+  threads.virtual.enabled: true
+  datasource:
+    url: ${INSIGHTS_DB_URL:jdbc:postgresql://localhost:5433/simplecarcost?currentSchema=insights}
+    username: ${INSIGHTS_DB_USER:scc_insights}
+    password: ${INSIGHTS_DB_PASSWORD:dev-insights}
+    hikari.maximum-pool-size: 5
+  flyway:
+    default-schema: insights
+    create-schemas: false
+  mvc.problemdetails.enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    consumer:
+      group-id: insights-service
+      auto-offset-reset: earliest
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${INSIGHTS_PORT:8082}
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+management.endpoints.web.exposure.include: health
+
+app:
+  jwt-jwks-url: ${JWT_JWKS_URL:http://localhost:8081/.well-known/jwks.json}
+  activity-enabled: ${ACTIVITY_ENABLED:true}
+
+---
+# Production: no development fallbacks for secrets, no API docs.
+spring:
+  config.activate.on-profile: prod
+  datasource:
+    url: ${INSIGHTS_DB_URL}
+    username: ${INSIGHTS_DB_USER}
+    password: ${INSIGHTS_DB_PASSWORD}
+server.port: ${INSIGHTS_PORT}
+springdoc:
+  api-docs.enabled: false
+  swagger-ui.enabled: false
+app:
+  jwt-jwks-url: ${JWT_JWKS_URL}
+  activity-enabled: ${ACTIVITY_ENABLED:false}
