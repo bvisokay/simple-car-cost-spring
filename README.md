@@ -104,7 +104,7 @@ cd frontend && docker run --rm --network container:simple-car-cost-web-1 -e BASE
 
 | Problem | Cause and fix |
 |---|---|
-| `port is already allocated` | Set `WEB_PORT` or `DB_PORT` in `.env`. Kafka's port 9094 is fixed in `compose.yaml`. |
+| `port is already allocated` | Set `WEB_PORT` or `DB_PORT` in `.env`. Kafka's port 9094 is fixed in `compose.yml`. |
 | 502 right after starting | The Java services need about 10 seconds. Check `docker compose logs cost-service`. |
 | `password authentication failed` | Database passwords apply only when the volume is created. Restore the old ones, or run `docker compose down -v`, which deletes the data. |
 | Signed out after a restart | Without `JWT_PRIVATE_KEY_PATH`, development uses a new key on each start. Sign in again. |

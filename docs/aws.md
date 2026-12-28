@@ -24,7 +24,7 @@ of RDS saves about $14, but backups and upgrades become your job.
 
 | | EC2 | EKS |
 |---|---|---|
-| Setup | `deploy/compose.yaml`, almost as it is | Kubernetes manifests, ingress controller, node groups |
+| Setup | `deploy/compose.yml`, almost as it is | Kubernetes manifests, ingress controller, node groups |
 | Base cost | $17.51 (instance, disk, IP) | $73.00 for the control plane, plus nodes and usually a load balancer |
 | Example total, compute only | $17.51 | about $140: control plane, two `t4g.medium` ($49.06), load balancer ($16.43 plus usage) |
 | Good when | One small app | Many services or teams, automatic scaling |

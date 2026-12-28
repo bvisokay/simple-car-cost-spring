@@ -38,7 +38,7 @@ Docker itself starts at boot (`systemctl enable docker`).
    ```
 5. **Build and start**
    ```sh
-   docker compose -f deploy/compose.yaml up -d --build
+   docker compose -f deploy/compose.yml up -d --build
    curl http://127.0.0.1:<COST_PORT>/actuator/health        # {"status":"UP"...}
    curl http://127.0.0.1:<INSIGHTS_PORT>/actuator/health
    ```
@@ -73,31 +73,31 @@ Set the new `TAG` in `deploy/.env`, then repeat steps 5 and 6. Keep the previous
 
 1. Set `TAG` in `deploy/.env` to the previous version, then:
    ```sh
-   docker compose -f deploy/compose.yaml up -d --no-build
+   docker compose -f deploy/compose.yml up -d --no-build
    sudo ln -sfn /var/www/simplecarcost/releases/<previous> /var/www/simplecarcost/current
    ```
 2. Database changes are not undone by this. If the update added a migration that the old version cannot use, stop the
    services and restore the dump. This loses everything saved since the dump was made:
    ```sh
-   docker compose -f deploy/compose.yaml down
+   docker compose -f deploy/compose.yml down
    sudo -u postgres pg_restore --clean --if-exists -d simplecarcost < ~/simplecarcost-<date>.dump
    ```
 
 ## Remove
 
 ```sh
-docker compose -f deploy/compose.yaml --profile activity down
+docker compose -f deploy/compose.yml --profile activity down
 ```
 
 Then delete the Nginx file and reload Nginx. The database, signing key and `/var/www/simplecarcost` stay until you delete them.
 
 ## Turning on the activity log
 
-Set `ACTIVITY_ENABLED=true` in `deploy/.env`, then run `docker compose -f deploy/compose.yaml --profile activity up -d`.
+Set `ACTIVITY_ENABLED=true` in `deploy/.env`, then run `docker compose -f deploy/compose.yml --profile activity up -d`.
 Kafka used about 360 MB in development.
 
 ## Without Docker
 
 The services are ordinary jar files, so they can also run directly on the server with only a Java 25 runtime:
 build with `./mvnw package`, copy the jar, and run it from a systemd unit with the same environment variables as in
-`compose.yaml`. That saves Docker's overhead, but you then maintain Java on the server and write the units yourself.
+`compose.yml`. That saves Docker's overhead, but you then maintain Java on the server and write the units yourself.
