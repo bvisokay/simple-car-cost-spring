@@ -7,9 +7,18 @@ x-service: &service
   restart: unless-stopped
   logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
 
+# The Java services need no special privileges and only write to /tmp
+x-java-service: &java-service
+  <<: *service
+  mem_limit: 400m
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   cost-service:
-    <<: *service
+    <<: *java-service
     image: simple-car-cost/cost-service:${TAG:?}
     build: { context: ../backend, args: { SERVICE: cost-service } }
     environment:
@@ -25,7 +34,7 @@ services:
       - ${JWT_KEY_FILE:?}:/run/secrets/jwt.pem:ro
 
   insights-service:
-    <<: *service
+    <<: *java-service
     image: simple-car-cost/insights-service:${TAG:?}
     build: { context: ../backend, args: { SERVICE: insights-service } }
     environment:
